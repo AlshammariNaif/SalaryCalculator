@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة الراتب والأوفر تايم</title>
+<style>
+  :root{
+    --bg:#f6f7f9;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --sub:#475569;
+    --border:#e2e8f0;
+    --accent:#2563eb;
+    --accent-600:#1d4ed8;
+    --orange:#fde3cf;
+    --blue:#cfe8ff;
+    --gray:#f3f4f6;
+    --header:#e8f4ff;
+    --shadow:0 10px 30px rgba(2,6,23,.08);
+  }
+  [data-theme="dark"]{
+    --bg:#0b1220;
+    --card:#101827;
+    --ink:#e5e7eb;
+    --sub:#9aa4b2;
+    --border:#1f2a3a;
+    --accent:#60a5fa;
+    --accent-600:#3b82f6;
+    --orange:#5a3c22;
+    --blue:#16324f;
+    --gray:#0f172a;
+    --header:#0d2238;
+    --shadow:0 16px 40px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{font-family:system-ui, -apple-system, "Segoe UI", Tahoma, Arial; background:var(--bg); margin:0; color:var(--ink)}
+  .wrap{max-width:980px; margin:24px auto; padding:0 16px}
+
+  /* Header */
+  .topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px}
+  .brand{display:flex; align-items:center; gap:10px}
+  .logo{width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent-600)); box-shadow:var(--shadow)}
+  .title{line-height:1.1}
+  .title h1{margin:0; font-size:22px}
+  .title p{margin:2px 0 0; color:var(--sub); font-size:12px}
+  .actions{display:flex; gap:8px}
+  .btn{background:var(--accent); color:#fff; border:none; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:700; font-size:13px; box-shadow:var(--shadow)}
+  .btn.secondary{background:transparent; color:var(--ink); border:1px solid var(--border)}
+  .btn:hover{opacity:.95}
+
+  /* Card */
+  .card{background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); margin-bottom:16px}
+  .head{background:var(--header); padding:12px 16px; font-weight:800; letter-spacing:.3px}
+  .section{padding:16px}
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+  .grid-1{display:grid; grid-template-columns:1fr; gap:12px}
+
+  .label{font-size:13px; color:var(--sub); margin:.2rem 0}
+  input{width:100%; padding:12px 14px; font-size:14px; border:1px solid var(--border); border-radius:10px; background:#fff; outline:none}
+  [data-theme="dark"] input{background:#0b1220; color:var(--ink)}
+  input.in-orange{background:var(--orange)}
+  input.in-blue{background:var(--blue)}
+  input[readonly]{background:var(--gray); color:var(--ink)}
+
+  .kpi{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px}
+  .pill{border:1px dashed var(--border); border-radius:12px; padding:10px 12px; font-size:13px}
+  .pill b{display:block; font-size:18px; margin-top:6px}
+
+  .footer{font-size:12px; color:var(--sub); text-align:center; padding:12px}
+  .note{font-size:12px; color:var(--sub); margin-top:6px}
+
+  @media (max-width:720px){
+    .grid-2,.grid-3{grid-template-columns:1fr}
+    .kpi{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div class="title">
+        <h1>حاسبة الراتب والأوفر تايم</h1>
+        <p>GOSI على الأساسي + السكن فقط | الأوفر تايم: إجمالي الساعة + 50% من ساعة الأساسي</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn secondary" id="toggleTheme">الوضع: فاتح</button>
+      <button class="btn" id="reset">Reset</button>
+    </div>
+  </div>
+
+  <!-- Salary -->
+  <div class="card">
+    <div class="head">Salary</div>
+    <div class="section grid-3">
+      <div>
+        <div class="label">Basic Salary</div>
+        <input id="basic" class="in-orange" type="number" step="0.01" placeholder="أدخل الأساسي (ريال)">
+      </div>
+      <div>
+        <div class="label">Housing Allowance</div>
+        <input id="housing" class="in-orange" type="number" step="0.01" placeholder="بدل السكن (ريال)">
+      </div>
+      <div>
+        <div class="label">Transport Allowance</div>
+        <input id="transport" class="in-orange" type="number" step="0.01" placeholder="بدل المواصلات (ريال)">
+      </div>
+      <div>
+        <div class="label"><b>Total Salary</b></div>
+        <input id="totalSalary" type="text" readonly placeholder="يظهر تلقائيًا">
+      </div>
+      <div>
+        <div class="label">GOSI %</div>
+        <input id="gosiPct" class="in-blue" type="number" step="0.01" value="9.75" placeholder="%">
+      </div>
+      <div>
+        <div class="label">GOSI Amount (Basic + Housing)</div>
+        <input id="gosiAmount" type="text" readonly placeholder="قيمة التأمينات">
+      </div>
+      <div>
+        <div class="label"><b>Net Salary After GOSI</b></div>
+        <input id="netSalary" type="text" readonly placeholder="الصافي بعد التأمينات من الإجمالي">
+      </div>
+    </div>
+    <div class="note">ملاحظة: التأمينات تُحسب على الأساسي + السكن فقط. الصافي = إجمالي الراتب − قيمة التأمينات.</div>
+  </div>
+
+  <!-- Leave -->
+  <div class="card">
+    <div class="head">Total Leave Days</div>
+    <div class="section grid-3">
+      <div>
+        <div class="label">Start Date</div>
+        <input id="startDate" class="in-orange" type="date" placeholder="yyyy-mm-dd">
+      </div>
+      <div>
+        <div class="label">End Date</div>
+        <input id="endDate" class="in-orange" type="date" placeholder="yyyy-mm-dd">
+      </div>
+      <div>
+        <div class="label"><b>Leave Days</b></div>
+        <input id="leaveDays" type="text" readonly placeholder="يشمل البداية والنهاية">
+      </div>
+    </div>
+  </div>
+
+  <!-- OT -->
+  <div class="card">
+    <div class="head">Total Overtime Hours</div>
+    <div class="section grid-3">
+      <div>
+        <div class="label">Overtime Hours</div>
+        <input id="otHours" class="in-orange" type="number" step="0.01" placeholder="ادخل ساعات الأوفر تايم">
+      </div>
+      <div>
+        <div class="label">Selected Hourly Rate (Total + 50% of Base)</div>
+        <input id="otRate" type="text" readonly placeholder="يظهر تلقائيًا">
+      </div>
+      <div>
+        <div class="label"><b>Overtime Total</b></div>
+        <input id="otTotal" type="text" readonly placeholder="المجموع النهائي يظهر تلقائيًا">
+      </div>
+      <div>
+        <div class="label">Base Hourly (from Basic)</div>
+        <input id="baseHour" type="text" readonly>
+      </div>
+      <div>
+        <div class="label">Total Hourly (from Total)</div>
+        <input id="totalHour" type="text" readonly>
+      </div>
+      <div>
+        <div class="label">Monthly Standard Hours</div>
+        <input id="stdHours" type="text" readonly value="240">
+      </div>
+    </div>
+  </div>
+
+
+<script>
+function fmt(v, d=2){return isNaN(v)||v===Infinity||v===-Infinity? "" : new Intl.NumberFormat('en-US',{minimumFractionDigits:d, maximumFractionDigits:d}).format(v);}
+
+function recalc(){
+  const basic = parseFloat(document.getElementById('basic').value)||0;
+  const housing = parseFloat(document.getElementById('housing').value)||0;
+  const transport = parseFloat(document.getElementById('transport').value)||0;
+  const gosiPct = (parseFloat(document.getElementById('gosiPct').value)||0)/100;
+
+  const total = basic+housing+transport;
+  document.getElementById('totalSalary').value = fmt(total);
+
+  const gosiBase = basic + housing;
+  const gosiAmt = gosiBase * gosiPct;
+  document.getElementById('gosiAmount').value = fmt(gosiAmt);
+  document.getElementById('netSalary').value = fmt(total - gosiAmt);
+
+  const baseHour = basic/240;
+  const totalHour = total/240;
+  document.getElementById('baseHour').value = fmt(baseHour,3);
+  document.getElementById('totalHour').value = fmt(totalHour,3);
+
+  const sdVal = document.getElementById('startDate').value;
+  const edVal = document.getElementById('endDate').value;
+  let days = "";
+  if(sdVal && edVal){
+    const sd = new Date(sdVal);
+    const ed = new Date(edVal);
+    const ONE = 24*60*60*1000;
+    let diff = Math.floor((ed - sd)/ONE)+1;
+    if(diff < 0) diff = 0;
+    days = diff;
+  }
+  document.getElementById('leaveDays').value = days;
+
+  const otHours = parseFloat(document.getElementById('otHours').value)||0;
+  const customRate = totalHour + (baseHour*0.5);
+  document.getElementById('otRate').value = fmt(customRate,3);
+  document.getElementById('otTotal').value = fmt(otHours*customRate);
+}
+
+function resetAll(){
+  ['basic','housing','transport','gosiPct','startDate','endDate','otHours'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(id==='gosiPct'){ el.value = 9.75; } else { el.value = ""; }
+  });
+  recalc();
+}
+
+function setTheme(mode){
+  document.documentElement.setAttribute('data-theme', mode);
+  localStorage.setItem('calc_theme', mode);
+  document.getElementById('toggleTheme').textContent = 'الوضع: ' + (mode==='dark' ? 'داكن' : 'فاتح');
+}
+
+document.getElementById('toggleTheme').addEventListener('click', ()=>{
+  const cur = document.documentElement.getAttribute('data-theme')||'light';
+  setTheme(cur==='light' ? 'dark' : 'light');
+});
+
+document.getElementById('reset').addEventListener('click', resetAll);
+
+window.addEventListener('load', ()=>{
+  const pref = localStorage.getItem('calc_theme') || 'light';
+  setTheme(pref);
+  recalc();
+});
+
+['basic','housing','transport','gosiPct','startDate','endDate','otHours'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', recalc);
+});
+</script>
+</body>
+</html>
